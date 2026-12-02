@@ -181,7 +181,9 @@ export function nativeResize(pid, name, width, height) {
 async function connect(dataDir, evidence, startupError) {
   const debugFile = path.join(dataDir, 'DevToolsActivePort')
   let page
-  for (let attempt = 0; attempt < 100 && !page; attempt++) {
+  // 新机器第一次启动便携包时，系统检查可执行文件和初始化 Chromium 需要更多时间。
+  const deadline = Date.now() + 60_000
+  while (!page && Date.now() < deadline) {
     const error = startupError()
     if (error) throw new Error(error)
     try {

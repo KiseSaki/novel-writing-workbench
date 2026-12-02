@@ -99,7 +99,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: 构建 Android 发布版本
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;34.0.0' 'build-tools;35.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;34.0.0' 'build-tools;35.0.0'
           npm run android:sync
           ./android/gradlew -p android :app:assembleRelease --no-daemon
       - name: 用发布证书签名并校验 APK
