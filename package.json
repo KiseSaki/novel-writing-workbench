@@ -1,0 +1,47 @@
+{
+  "name": "novel-writing-workbench",
+  "productName": "网文创作工作台",
+  "version": "0.1.0",
+  "private": true,
+  "main": ".vite/build/main.js",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "electron-forge start",
+    "package:win": "electron-forge package --platform=win32 --arch=x64",
+    "build:android-web": "vite build --config vite.android.config.mjs",
+    "android:sync": "npm run build:android-web && cap sync android",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/save-queue.test.mjs tests/draft-export.test.mjs tests/commit-retry.test.mjs tests/directory.test.mjs tests/backup-restore.test.mjs tests/import-history.test.mjs tests/outlines.test.mjs tests/characters.test.mjs tests/planning.test.mjs tests/world.test.mjs tests/writing-management.test.mjs tests/chapter-analysis.test.mjs tests/chapter-knowledge.test.mjs tests/continuity.test.mjs tests/book-search.test.mjs tests/book-qa.test.mjs tests/writing-tools.test.mjs tests/webdav.test.mjs tests/work-review.test.mjs tests/automatic-review.test.mjs tests/story-sandbox.test.mjs tests/v3.2-workflows.test.mjs tests/reading-proof.test.mjs tests/chapter-flow.test.mjs tests/publication.test.mjs tests/testimony.test.mjs tests/blind-reading.test.mjs tests/revision-impact.test.mjs tests/release-calendar-map.test.mjs tests/reader-records.test.mjs tests/community.test.mjs",
+    "build": "vite build --config vite.renderer.config.mjs && vite build --config vite.main.config.mjs && vite build --config vite.preload.config.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run build:android-web"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.11",
+    "@xmldom/xmldom": "0.9.12",
+    "better-sqlite3": "13.2.0",
+    "fflate": "0.8.2",
+    "pinyin-pro": "3.28.0",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "@electron-forge/cli": "8.0.1",
+    "@electron-forge/plugin-vite": "8.0.1",
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "24.10.1",
+    "@vitejs/plugin-vue": "6.0.11",
+    "electron": "45.5.0",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vue-tsc": "3.3.14",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

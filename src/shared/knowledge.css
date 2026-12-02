@@ -1,0 +1,42 @@
+.knowledge-panel { display: grid; min-width: 0; gap: 8px; align-content: start; overflow-wrap: anywhere; }
+.knowledge-panel h3, .knowledge-panel h4, .knowledge-panel p { margin: 0; }
+.knowledge-panel:not(.mobile-character) h3 { font: 700 18px/1.5 var(--song); }
+.knowledge-panel > button, .knowledge-section > button, .knowledge-section article > button { justify-self: start; }
+.knowledge-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.knowledge-panel button.knowledge-primary { background: var(--annotation); border-color: var(--annotation); color: var(--paper); }
+.knowledge-section, .knowledge-section article { display: grid; min-width: 0; gap: 4px; padding-block: 8px; border-top: 1px solid var(--rule); }
+.knowledge-section > article { margin-block-start: 4px; }
+.knowledge-panel .knowledge-meta { color: var(--pencil); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.knowledge-panel .knowledge-text { white-space: pre-wrap; line-height: 1.6; }
+.knowledge-panel blockquote { margin: 4px 0; padding: 8px 12px; background: var(--field); font: 16px/1.6 var(--song); white-space: pre-wrap; }
+.knowledge-panel .knowledge-expired { color: var(--failed); }
+.knowledge-field { display: grid; min-width: 0; gap: 4px; color: var(--pencil); font-size: 13px; }
+.knowledge-field input, .knowledge-field textarea, .knowledge-field select {
+  width: 100%; min-width: 0; min-height: 36px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--field); color: var(--ink); font: inherit; font-size: 14px;
+}
+.mobile-character .knowledge-field :is(input, select, textarea) { min-height: 44px; }
+.knowledge-positions { min-width: 0; margin: 0; padding: 0; border: none; }
+.knowledge-positions legend { padding: 0; color: var(--pencil); font-size: 13px; }
+.knowledge-positions label { display: flex; align-items: start; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--rule); }
+.knowledge-positions input[type='radio'] {
+  width: 18px; height: 18px; min-height: 0; margin: 2px 0 0; padding: 0; flex: none; accent-color: var(--annotation);
+}
+.knowledge-positions .analysis-position-excerpt { display: block; min-width: 0; }
+.knowledge-positions .analysis-context { display: block; white-space: pre-wrap; font: 15px/1.6 var(--song); }
+.knowledge-positions .analysis-position-label { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--pencil); }
+.knowledge-positions mark { color: var(--ink); background: var(--soft-annotation); }
+.knowledge-section details summary { cursor: pointer; color: var(--annotation); }
+.knowledge-section ol, .knowledge-send ol { margin: 4px 0; padding-inline-start: 24px; }
+.knowledge-send {
+  width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; padding: 16px;
+  border: 1px solid var(--rule); border-radius: 8px; color: var(--ink); background: var(--paper); font-size: 14px;
+}
+.knowledge-send::backdrop { background: var(--dialog-shade); }
+.knowledge-send h3 { margin-block-end: 8px; }
+.knowledge-send p { margin: 8px 0; line-height: 1.6; }
+.knowledge-send dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 8px; margin: 8px 0; }
+.knowledge-send dt { color: var(--pencil); }
+.knowledge-send dd { margin: 0; overflow-wrap: anywhere; }
+.knowledge-send ol { max-height: 35vh; overflow: auto; }
+.knowledge-send .knowledge-actions { margin-block-start: 12px; justify-content: flex-end; }

@@ -1,0 +1,30 @@
+.story-workbench {
+  width: min(1040px, calc(100% - 32px));
+  max-height: 88dvh;
+  padding: 16px 24px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+}
+.story-workbench::backdrop { background: var(--dialog-shade, #272c2a58); }
+.story-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.story-head h2 { margin: 0; font-size: 1.25em; }
+.story-head button { flex-shrink: 0; }
+.story-fields, .story-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.story-fields { margin-block: 12px; }
+.story-fields > label { flex: 1 1 8rem; }
+.story-workbench label { display: grid; gap: 4px; min-width: 0; font-size: .9em; }
+.story-workbench :is(button, input, select) { min-height: 36px; max-width: 100%; }
+.story-workbench :is(select, input, textarea) { min-width: 0; }
+.story-workbench button[aria-pressed="true"], .story-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.story-meta { color: var(--pencil); font-size: .9em; }
+.story-error { color: var(--failed); }
+.story-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-block: 12px; }
+.story-pane { min-width: 0; padding-block-start: 12px; border-top: 2px solid var(--rule); }
+.story-pane h3 { margin: 0 0 12px; }
+.story-workbench summary { cursor: pointer; }
+.story-mobile { width: calc(100% - 16px); max-height: 92dvh; padding: 12px; }
+.story-mobile :is(button, input, select) { min-height: 44px; }
+.story-mobile .story-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }

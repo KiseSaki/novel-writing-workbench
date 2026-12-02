@@ -1,0 +1,139 @@
+html:has(.proof-reader[open]) { overflow: hidden; }
+.proof-reader, .proof-glossary {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  margin: auto;
+  padding: 0;
+}
+.proof-reader {
+  width: min(1120px, calc(100vw - 48px));
+  height: min(880px, calc(100dvh - 48px));
+  max-height: none;
+  overflow: hidden;
+}
+.proof-reader[open] { display: flex; flex-direction: column; }
+.proof-reader::backdrop, .proof-glossary::backdrop { background: var(--dialog-shade, #272c2a58); }
+.proof-reader.proof-mobile {
+  width: 100%;
+  height: min(100dvh, var(--android-vh, 100dvh));
+  max-width: 100%;
+  border: 0;
+  margin: 0;
+  inset: 0 auto auto 0;
+}
+.proof-head, .proof-settings, .proof-listen { padding-inline: 24px; }
+.proof-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.proof-head h2 { font-size: 16px; margin: 0; }
+.proof-head p { color: var(--pencil); font-size: 12px; margin: 4px 0 0; overflow-wrap: anywhere; }
+.proof-head button { flex-shrink: 0; }
+.proof-settings, .proof-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.proof-settings { padding-block: 8px; background: var(--field); border-bottom: 1px solid var(--rule); }
+.proof-settings label, .proof-actions label { display: inline-flex; gap: 4px; align-items: center; }
+.proof-settings label, .proof-actions label, .proof-settings button, .proof-actions button, .proof-head button { font-size: 13px; }
+.proof-reader select, .proof-glossary input {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  min-height: 36px;
+  padding-inline: 8px;
+  font: inherit;
+}
+.proof-reader button, .proof-glossary button {
+  padding: 4px 12px;
+  min-height: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--paper);
+  white-space: normal;
+}
+.proof-reader button:disabled, .proof-glossary button:disabled { opacity: .55; }
+.proof-reader button[aria-pressed="true"] { background: var(--soft-annotation); color: var(--annotation); }
+.proof-reader .proof-primary, .proof-glossary .proof-primary { background: var(--annotation); color: var(--paper); border-color: var(--annotation); }
+.proof-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.proof-pages {
+  width: min(100%, var(--proof-width));
+  padding: 24px clamp(16px, 5vw, 40px) 48px;
+  margin-inline: auto;
+}
+.proof-page + .proof-page { margin-block-start: 44px; padding-block-start: 32px; border-top: 1px solid var(--rule); }
+.proof-page > header { margin: 0 0 16px; }
+.proof-page > header p { font-size: 12px; color: var(--pencil); margin: 0 0 4px; }
+.proof-page > header h3 {
+  font: 700 clamp(24px, 5vw, 34px)/1.3 var(--song);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.proof-collisions { margin-block-end: 16px; font-size: 13px; }
+.proof-collisions summary {
+  display: list-item;
+  cursor: pointer;
+  width: fit-content;
+  padding: 8px 0;
+  color: var(--annotation);
+}
+.proof-collisions summary span { color: var(--pencil); margin-inline-start: 4px; }
+.proof-collisions > p { color: var(--pencil); margin: 4px 0; }
+.proof-pair { padding: 12px; background: var(--field); margin-block: 8px; border-radius: 4px; }
+.proof-pair h4 { margin: 0 0 8px; font-size: 15px; }
+.proof-pair h4 small { font-size: 12px; font-weight: 400; color: var(--pencil); }
+.proof-pair-line { display: grid; gap: 8px; margin-block: 12px; }
+.proof-pair-line p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.proof-paragraph { font-size: var(--proof-size); line-height: 1.8; border-radius: 4px; scroll-margin: 8px; }
+.proof-paragraph:not(.proof-blank) { margin-block-end: var(--proof-gap); }
+.proof-paragraph.proof-selected { background: var(--field); }
+.proof-paragraph.proof-speaking { background: var(--soft-annotation); box-shadow: -3px 0 var(--annotation); }
+.proof-original { margin: 0; min-height: 1.8em; font-family: var(--song); white-space: pre-wrap; overflow-wrap: anywhere; }
+.proof-dialogue .proof-paragraph:not(.proof-context) .proof-narration { color: color-mix(in srgb, var(--pencil) 88%, var(--paper)); }
+.proof-paragraph-tools { display: none; gap: 4px; flex-wrap: wrap; }
+.proof-paragraph:focus-within .proof-paragraph-tools,
+.proof-paragraph.proof-selected .proof-paragraph-tools,
+.proof-dialogue .proof-paragraph:has(.proof-narration) .proof-paragraph-tools { display: flex; }
+.proof-paragraph-tools button {
+  min-height: 32px;
+  padding: 0 4px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--annotation);
+  font-size: 12px;
+}
+.proof-feedback { margin: 0; padding: 8px 24px; font-size: 13px; color: var(--failed); background: var(--paper); }
+.proof-next { margin-block-start: 16px; }
+.proof-listen {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+.proof-listen p { margin: 0; color: var(--pencil); font-size: 13px; overflow-wrap: anywhere; }
+.proof-glossary { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+.proof-dictionary { padding: 16px 24px 24px; display: grid; gap: 12px; }
+.proof-dictionary label { display: grid; gap: 4px; font-size: 13px; }
+.proof-dictionary p { margin: 0; color: var(--pencil); font-size: 13px; }
+.proof-term { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
+.proof-mobile .proof-settings, .proof-mobile .proof-head, .proof-mobile .proof-listen { padding-inline: 12px; }
+.proof-mobile button, .proof-mobile select, .proof-glossary input { min-height: 44px; }
+.proof-mobile .proof-settings { gap: 4px 8px; }
+.proof-mobile .proof-settings label { flex: 0 0 auto; }
+.proof-mobile .proof-settings select { padding-inline: 4px; }
+.proof-mobile .proof-paragraph-tools button { min-height: 44px; padding-inline: 8px; }
+.proof-mobile .proof-listen { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+@media (hover: hover) {
+  .proof-reader button:hover:not(:disabled, .proof-primary) { background: var(--soft-annotation); }
+  .proof-paragraph:hover .proof-paragraph-tools { display: flex; }
+}

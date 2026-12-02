@@ -1,0 +1,194 @@
+name: 构建与发布
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/preflight']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 核对版本与中文发行说明
+        id: meta
+        shell: bash
+        run: |
+          set -eu
+          version=$(jq -er '.version' package.json)
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          fi
+          notes="releases/v$version.md"
+          grep -Eq '^# [^[:space:]]' <(head -n 1 "$notes")
+          grep -q '[^[:space:]]' <(tail -n +2 "$notes")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    runs-on: windows-2025
+    env:
+      APP_VERSION: ${{ needs.version.outputs.version }}
+    outputs:
+      sha: ${{ steps.zip.outputs.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run package:win
+      - name: 启动便携包并生成 ZIP
+        id: zip
+        shell: pwsh
+        run: |
+          $package = Get-Item -LiteralPath 'out/网文创作工作台-win32-x64'
+          $exe = Join-Path $package.FullName 'NovelWritingWorkbench.exe'
+          node scripts/check-packaged-app.mjs $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $zip = "NovelWritingWorkbench-$env:APP_VERSION-windows-x64.zip"
+          tar.exe -a -cf $zip -C $package.FullName .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          "sha=$digest" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: package-windows
+          path: NovelWritingWorkbench-*-windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION: ${{ needs.version.outputs.version }}
+    outputs:
+      sha: ${{ steps.apk.outputs.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --no-audit --no-fund
+      - name: 构建 Android 发布版本
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;34.0.0' 'build-tools;35.0.0'
+          npm run android:sync
+          ./android/gradlew -p android :app:assembleRelease --no-daemon
+      - name: 用发布证书签名并校验 APK
+        id: apk
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${ANDROID_KEYSTORE_BASE64:?缺少发布签名库}" "${ANDROID_KEYSTORE_PASSWORD:?缺少签名库口令}" "${ANDROID_KEY_ALIAS:?缺少签名别名}" "${ANDROID_KEY_PASSWORD:?缺少签名口令}"
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/workbench-key.XXXXXXXX")
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk="NovelWritingWorkbench-$APP_VERSION-android.apk"
+          "$tools/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/aapt" dump badging "$apk" | grep -F "versionName='$APP_VERSION'" >/dev/null
+          echo "sha=$(sha256sum "$apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: package-android
+          path: NovelWritingWorkbench-*-android.apk
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  checksums:
+    needs: [version, windows, android]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 生成双端校验清单
+        env:
+          APP_VERSION: ${{ needs.version.outputs.version }}
+          WINDOWS_SHA: ${{ needs.windows.outputs.sha }}
+          ANDROID_SHA: ${{ needs.android.outputs.sha }}
+        run: |
+          [[ "$WINDOWS_SHA" =~ ^[a-f0-9]{64}$ && "$ANDROID_SHA" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$WINDOWS_SHA" "NovelWritingWorkbench-$APP_VERSION-windows-x64.zip" "$ANDROID_SHA" "NovelWritingWorkbench-$APP_VERSION-android.apk" > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: package-checksums
+          path: SHA256SUMS.txt
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [version, checksums]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+      - name: 校验下载件并发布中文 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ needs.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check --strict SHA256SUMS.txt)
+          tag="v$APP_VERSION"
+          windows="NovelWritingWorkbench-$APP_VERSION-windows-x64.zip"
+          android="NovelWritingWorkbench-$APP_VERSION-android.apk"
+          notes="releases/$tag.md"
+          title=$(head -n 1 "$notes" | cut -c3-)
+          tail -n +2 "$notes" > "$RUNNER_TEMP/notes.md"
+          if release=$(gh release view "$tag" --json isDraft,assets 2>/dev/null); then
+            if [[ $(jq -r '.isDraft' <<<"$release") == false ]]; then
+              jq -e --arg w "$windows" --arg a "$android" '([.assets[].name] | sort) == ([$w, $a, "SHA256SUMS.txt"] | sort)' <<<"$release" >/dev/null
+              echo '此标签的三个附件已发布。'
+              exit 0
+            fi
+          else
+            gh release create "$tag" --verify-tag --draft --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          gh release upload "$tag" "dist/$windows" "dist/$android" dist/SHA256SUMS.txt --clobber
+          gh release edit "$tag" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" --draft=false
