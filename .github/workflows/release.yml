@@ -65,8 +65,7 @@ jobs:
           node scripts/check-packaged-app.mjs $exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $zip = "NovelWritingWorkbench-$env:APP_VERSION-windows-x64.zip"
-          tar.exe -a -cf $zip -C $package.FullName .
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [IO.Compression.ZipFile]::CreateFromDirectory($package.FullName, (Join-Path $PWD $zip), [IO.Compression.CompressionLevel]::Optimal, $false)
           $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
           "sha=$digest" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
