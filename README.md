@@ -1,39 +1,53 @@
 # 网文创作工作台
 
-一款给长篇连载作者用的离线写作工具。在电脑上按卷写稿，在手机上接着写。每本书都有自己的大纲、人物档案和剧情线。写到老角色再次登场时，点开人物卡，就能翻回他初次露面的那一段。
+面向长篇连载作者的本地写作软件，支持 **Windows 和 Android**。正文按卷章编排，人物、场景和伏笔可以关联到具体原句。写到几十章以后，仍能从一张人物卡翻回第一次出场，从一条伏笔找到埋设和回收的位置。
+
+**[下载正式版](#下载)** · [功能总览](#功能总览) · [作者手册](docs/author-guide.md) · [版本记录](https://github.com/KiseSaki/novel-writing-workbench/releases)
+
+## 界面预览
+
+同一部示例作品《潮汐档案》，同一章〈失联的灯塔〉。电脑左侧常驻卷章目录，手机把写作资料和章节菜单收在正文上方。点击任一截图可查看原图。
+
+<p align="center">
+  <a href="docs/images/writing-desk.png"><img src="docs/images/writing-desk.png" width="75%" alt="Windows 写作界面，左侧是卷章目录，右侧是〈失联的灯塔〉正文"></a>
+  <a href="docs/images/writing-android.png"><img src="docs/images/writing-android.png" width="21%" alt="Android 写作界面，同一章正文上方显示本机保存状态、字数和章节菜单"></a>
+</p>
+
+## 功能总览
+
+| 模块 | 可以做什么 |
+| --- | --- |
+| 大纲与场景 | 分别写总纲、卷纲和章纲。灵感可以先收集，再归入作品或章节，展开成带有视角、目标和冲突的场景卡。 |
+| 正文与修订 | 离线写作、自动保存、跨卷移章、拆章与合章。停笔时留下段落便签，下次从原处接着写。章节历史支持双版本对照和回滚。 |
+| 人物与世界设定 | 区分人物的首次提及和实际出场，登记地点、势力、物品和世界规则。系列作品可以引用共享设定，同时保留本书自己的描述。 |
+| 剧情与时间线 | 按主线、支线整理事件和伏笔，查看临近回收的线索。用故事日期和地图路程核对人物能否按时抵达下一场戏。 |
+| 改稿与审读 | 改动既定事实或试删场景前，查看可能受影响的后文。可做定向点评、盲读和听校，再回到相关段落处理。 |
+| AI 创作辅助 | 自选模型分析章节，核对人物、事件、摘要的原文依据，确认后归入正式资料。书内问答可查看出处，也可选取片段续写、扩写、润色或试演角色口吻。 |
+| 连载与发稿 | 用存稿日历安排更新，登记发稿时留存当时的正文，之后可与现稿对照。读者反馈和收入账本随作品整理。 |
+| 协作与拼字 | 连接协作审阅服务后，可为审阅者指定作品，在固定稿上收集修改建议。接入 Matrix 后，可加入按字数或时长计的拼字房，参与作者讨论。 |
+| 同步与备份 | 通过自己的 HTTPS WebDAV 按作品在电脑与手机间同步。两端都改稿时可预览差异、处理分歧。每台设备保留本地书库，支持整库备份与恢复。 |
+| 导入与导出 | 导入 UTF-8 TXT 时可预览分章结果。完稿后可导出整本 TXT，或生成含分卷正文、大纲、人物卡和伏笔表的 ZIP。 |
+
+日常写作、整理设定和查阅稿件均可离线进行。使用 AI 时，手动分析会先显示发送范围。若自行开启完章自动分析，标记章节完成时会将该章已保存的正文发给配置的模型。
 
 ## 下载
 
-| 平台 | v0.1.0 正式版 | 安装方式 |
+| 平台 | v0.1.0 安装包 | 运行要求 |
 | --- | --- | --- |
-| Windows x64 | [下载便携版 ZIP](https://github.com/KiseSaki/novel-writing-workbench/releases/download/v0.1.0/NovelWritingWorkbench-0.1.0-windows-x64.zip) | 完整解压，双击 `NovelWritingWorkbench.exe`。 |
-| Android 6.0 及以上 | [下载 APK](https://github.com/KiseSaki/novel-writing-workbench/releases/download/v0.1.0/NovelWritingWorkbench-0.1.0-android.apk) | 用手机打开安装，需 Android System WebView 110 或以上。 |
+| Windows | [下载 x64 便携版 ZIP](https://github.com/KiseSaki/novel-writing-workbench/releases/download/v0.1.0/NovelWritingWorkbench-0.1.0-windows-x64.zip) | 在 64 位 Windows 上完整解压，运行 `NovelWritingWorkbench.exe`。 |
+| Android | [下载已签名 APK](https://github.com/KiseSaki/novel-writing-workbench/releases/download/v0.1.0/NovelWritingWorkbench-0.1.0-android.apk) | Android 6.0 及以上，系统 WebView 110 及以上。打开 APK 安装。 |
 
-装过 Android 调试版且已有书稿的作者，请先备份书库，再更换安装包。[调试版升级步骤](docs/author-guide.md#从-android-调试版升级) · [最新发行说明与校验清单](https://github.com/KiseSaki/novel-writing-workbench/releases/latest)
+如果手机已有调试版和书稿，请先在旧版备份书库并核对备份，再更换安装包。[Android 调试版升级说明](docs/author-guide.md#从-android-调试版升级) · [v0.1.0 发行说明与 SHA-256 校验清单](https://github.com/KiseSaki/novel-writing-workbench/releases/tag/v0.1.0)
 
-![Windows 写作界面，左侧是《潮汐邮差》的卷章目录，右侧是正在编辑的〈潮声来信〉。](docs/images/writing-desk.png)
+## 文档
 
-## 写一部长篇
-
-- **列大纲。** 总纲管整部书，卷纲写这一卷的冲突，章纲记下一章要发生的事。一时放不进大纲的点子可以先收进灵感箱，等找到合适的章节，再把它展开成场景。
-- **写正文。** 稿件在本机自动保存。想把一章移到下一卷，可以直接调整卷章顺序。改稿时能对照章节历史，完稿后能导出整本 TXT，也能把分章正文和故事资料一起导出为 ZIP。
-- **管设定和伏笔。** 人物档案分别记录「第一次被提到」和「第一次真正出场」。地点、势力、物品可以随书整理。伏笔能挂在主线或支线上，保留埋设原句和回收章，临近计划章时可以集中查看。
-- **用 AI 查前文。** 接入自己的模型后，可以分析章节、整理摘要，或就书中事实提问并查看出处。分析得到的人物、事件和伏笔先由你对照原文，确认后才写入故事资料。
-
-## 写第一章
-
-- **电脑建书**　填写书名、初始卷名和首章章题，点「开始写作」。
-- **手机建书**　在书架点「新建作品」，输入书名，再点「新建卷」「＋ 新建章」。点章名就能写正文。
-- **导入已有书稿**　点「导入旧稿」，打开 UTF-8 TXT，核对分章预览后确认。
-
-写作和查阅资料都可以离线进行。如果要换设备续写，可按作品同步到自己的 HTTPS WebDAV。第一次从有稿的一端上传，再到另一端选择同一本书下载。[设置双端同步](docs/author-guide.md#在另一台设备续写)
-
-**使用手册**　[接入 AI](docs/author-guide.md#连接模型) · [备份与找回稿件](docs/author-guide.md#备份与恢复) · [导出作品](docs/author-guide.md#导出书稿)
+- **写作与数据**　[电脑和手机同步](docs/author-guide.md#在另一台设备续写) · [连接 AI 模型](docs/author-guide.md#连接模型) · [备份与恢复](docs/author-guide.md#备份与恢复) · [导出书稿](docs/author-guide.md#导出书稿)
+- **项目维护**　[版本记录](https://github.com/KiseSaki/novel-writing-workbench/releases) · [构建、签名与发布指南](docs/releasing.md)
 
 <details>
-<summary>开发者入口 · 从源码运行与构建</summary>
+<summary>从源码运行</summary>
 
-桌面端使用 Electron、Vue 3、TypeScript 和 SQLite。Android 端使用 Capacitor 和本机 SQLite。安装 Node.js 24 后，在仓库根目录用 PowerShell 启动桌面开发版。以下命令为试写指定独立的数据目录。
+桌面端使用 Electron、Vue 3 和 TypeScript，Android 端使用 Capacitor，两端都使用本机 SQLite。安装 Node.js 24，在仓库根目录用 PowerShell 启动桌面开发版。下列命令使用独立书库保存试写内容。
 
 ```powershell
 npm.cmd ci
@@ -41,15 +55,13 @@ $env:WORKBENCH_DEV_DATA_DIR = Join-Path $PWD '.development/dev-library'
 npm.cmd start
 ```
 
-`npm.cmd run verify` 运行类型检查、测试和双端构建。`npm.cmd run package:win` 生成 Windows x64 应用目录。
+`npm.cmd run verify` 执行类型检查、测试和双端 Web 构建。`npm.cmd run package:win` 生成 Windows x64 应用目录。
 
-构建 Android 调试包还需 JDK 21、Android SDK 35 和 Build Tools 34.0.0。在根目录运行以下命令，APK 会生成在 `android/app/build/outputs/apk/debug/`。
+构建 Android 调试包需要 JDK 21、Android SDK 35 和 Build Tools 34.0.0。生成的 APK 位于 `android/app/build/outputs/apk/debug/`。
 
 ```powershell
 npm.cmd run android:sync
 .\android\gradlew.bat -p android :app:assembleDebug
 ```
-
-正式版由 GitHub Actions 随版本标签构建、签名并发布。[维护者发版指南](docs/releasing.md)
 
 </details>
